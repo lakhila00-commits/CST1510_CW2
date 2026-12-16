@@ -27,13 +27,16 @@ class CollisionAnalytics:
 
     @staticmethod
     def kpis(data):
+        casualties = pd.to_numeric(data["casualties"], errors="coerce")
+        average = casualties.mean()
+        if pd.isna(average):
+            average = 0
         return {
             "total_collisions": int(len(data)),
-            "total_casualties": int(pd.to_numeric(data["casualties"], errors="coerce").fillna(0).sum()),
+            "total_casualties": int(casualties.fillna(0).sum()),
             "fatal_collisions": int((data["severity"] == "Fatal").sum()),
             "serious_collisions": int((data["severity"] == "Serious").sum()),
-            "average_casualties": round(float(pd.to_numeric(data["casualties"], errors="coerce").mean()), 2)
-            if not data.empty and pd.notna(pd.to_numeric(data["casualties"], errors="coerce").mean()) else 0,
+            "average_casualties": round(float(average), 2),
         }
 
     @staticmethod

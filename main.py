@@ -4,7 +4,6 @@ from app_model.db import DatabaseManager
 from app_model.schema import initialise_schema
 from app_model.users import AuthService
 from app_model.session import initialise_session, login, logout
-from app_model.ui import apply_theme, hero
 from app_model.initialization import ensure_collision_data
 
 st.set_page_config(page_title="UK Road Safety Intelligence Hub", page_icon="🛣️", layout="wide")
@@ -13,7 +12,6 @@ with manager.connect() as connection:
     initialise_schema(connection)
 auth = AuthService(manager)
 initialise_session()
-apply_theme()
 
 @st.cache_data(show_spinner=False)
 def initialise_data_once():
@@ -26,7 +24,8 @@ if not data_ready:
 else:
     st.caption(data_message)
 
-hero("Road safety, made clear.", "Explore official collision patterns across Great Britain with confidence.")
+st.title("UK Road Safety Intelligence Hub")
+st.caption("Explore official collision patterns across Great Britain.")
 st.info("Data scope: police-reported personal-injury collisions in Great Britain. Counts describe recorded collisions, not road-user risk.")
 
 if st.session_state.authenticated:

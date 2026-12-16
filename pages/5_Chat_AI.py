@@ -5,12 +5,11 @@ from app_model.db import DatabaseManager
 from app_model.data_access import read_collisions
 from app_model.analytics import CollisionAnalytics
 from app_model.ai_assistant import RoadSafetyAssistant
-from app_model.ui import apply_theme, hero
 
 st.set_page_config(page_title="AI Assistant | UK Road Safety Intelligence Hub", layout="wide")
 require_login()
-apply_theme()
-hero("Ask about the data", "Get an AI-generated explanation grounded in the verified figures below.")
+st.title("Ask about the data")
+st.caption("Get an AI-generated explanation grounded in the verified figures below.")
 st.caption("AI explanations are distinct from verified data. The assistant does not receive passwords or private records.")
 data = read_collisions(DatabaseManager())
 stats = CollisionAnalytics.kpis(data)

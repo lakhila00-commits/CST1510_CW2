@@ -2,12 +2,11 @@ import streamlit as st
 from app_model.session import require_login
 from app_model.db import DatabaseManager
 from app_model.data_access import read_collisions
-from app_model.ui import apply_theme, hero
 
 st.set_page_config(page_title="Map | UK Road Safety Intelligence Hub", layout="wide")
 require_login()
-apply_theme()
-hero("Geographical analysis", "Explore the location of recorded collisions across Great Britain.")
+st.title("Geographical analysis")
+st.caption("Explore the location of recorded collisions across Great Britain.")
 data = read_collisions(DatabaseManager())
 points = data.dropna(subset=["latitude", "longitude"]).copy()
 points = points[points.latitude.between(49, 61) & points.longitude.between(-9, 3)]

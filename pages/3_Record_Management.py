@@ -3,12 +3,11 @@ from app_model.session import require_login
 from app_model.db import DatabaseManager
 from app_model.records import UserRecordService, UserCollisionService
 from app_model.models import CollisionRecord
-from app_model.ui import apply_theme, hero
 
 st.set_page_config(page_title="My Records | UK Road Safety Intelligence Hub", layout="wide")
 require_login()
-apply_theme()
-hero("My road-safety records", "Keep private observations and actions linked to your account.")
+st.title("My road-safety records")
+st.caption("Keep private observations and editable collision working copies.")
 service = UserRecordService(DatabaseManager())
 collision_service = UserCollisionService(DatabaseManager())
 user_id = st.session_state.user["id"]
@@ -21,8 +20,10 @@ with st.form("new_record", clear_on_submit=True, border=True):
     severity = st.selectbox("Priority", sorted(service.ALLOWED_SEVERITIES))
     if st.form_submit_button("Save record"):
         try:
-            service.create(user_id, title, location, description, severity); st.success("Record saved.")
-        except ValueError as error: st.error(str(error))
+            service.create(user_id, title, location, description, severity)
+            st.success("Record saved.")
+        except ValueError as error:
+            st.error(str(error))
 st.markdown("### Saved observations")
 records = service.list_for_user(user_id)
 if not records:
@@ -39,14 +40,19 @@ for record in records:
             if st.form_submit_button("Update"):
                 try:
                     if service.update(record["id"], user_id, title, location, description, severity):
-                        st.success("Record updated."); st.rerun()
-                    st.error("Record could not be updated. It may no longer belong to you.")
-                except ValueError as error: st.error(str(error))
+                        st.success("Record updated.")
+                        st.rerun()
+                    else:
+                        st.error("Record could not be updated. It may no longer belong to you.")
+                except ValueError as error:
+                    st.error(str(error))
         confirm = st.checkbox("I confirm deletion", key=f"confirm_{record['id']}")
         if st.button("Delete", key=f"delete_{record['id']}", disabled=not confirm):
             if service.delete(record["id"], user_id):
-                st.success("Record deleted."); st.rerun()
-            st.error("Record could not be deleted.")
+                st.success("Record deleted.")
+                st.rerun()
+            else:
+                st.error("Record could not be deleted.")
 
 st.divider()
 st.markdown("### Editable collision working copies")
@@ -61,10 +67,17 @@ with st.form("collision_working_copy", clear_on_submit=True, border=True):
     with two: casualties = st.number_input("Casualties", min_value=0, value=0)
     with three: speed_limit = st.number_input("Speed limit", min_value=0, value=30)
     if st.form_submit_button("Create working copy"):
-        record = CollisionRecord(collision_id.strip(), str(collision_date), None, collision_severity, int(vehicles), int(casualties), int(speed_limit), "Not recorded", "Not recorded", "Not recorded", None, None, "Not recorded", "Not recorded")
+        record = CollisionRecord(
+            collision_id.strip(), str(collision_date), None, collision_severity,
+            int(vehicles), int(casualties), int(speed_limit), "Not recorded",
+            "Not recorded", "Not recorded", None, None, "Not recorded", "Not recorded",
+        )
         try:
-            collision_service.create(user_id, record); st.success("Working copy created."); st.rerun()
-        except (ValueError, Exception) as error: st.error(f"Could not create working copy: {error}")
+            collision_service.create(user_id, record)
+            st.success("Working copy created.")
+            st.rerun()
+        except ValueError as error:
+            st.error(str(error))
 
 for record in collision_service.list_for_user(user_id):
     with st.expander(f"Working copy: {record['collision_id']} ({record['severity']})"):
@@ -74,13 +87,23 @@ for record in collision_service.list_for_user(user_id):
             updated_date = st.text_input("Date (YYYY-MM-DD)", record["collision_date"])
             updated_severity = st.selectbox("Severity", ["Slight", "Serious", "Fatal"], index=["Slight", "Serious", "Fatal"].index(record["severity"]))
             if st.form_submit_button("Update working copy"):
-                updated = CollisionRecord(updated_id.strip(), updated_date, record["collision_time"], updated_severity, record["vehicles"], record["casualties"], record["speed_limit"], record["weather"], record["road_surface"], record["light_conditions"], record["latitude"], record["longitude"], record["urban_rural"], record["local_authority"])
+                updated = CollisionRecord(
+                    updated_id.strip(), updated_date, record["collision_time"], updated_severity,
+                    record["vehicles"], record["casualties"], record["speed_limit"],
+                    record["weather"], record["road_surface"], record["light_conditions"],
+                    record["latitude"], record["longitude"], record["urban_rural"], record["local_authority"],
+                )
                 try:
                     if collision_service.update(record["id"], user_id, updated):
-                        st.success("Working copy updated."); st.rerun()
-                    st.error("Working copy could not be updated.")
-                except ValueError as error: st.error(str(error))
+                        st.success("Working copy updated.")
+                        st.rerun()
+                    else:
+                        st.error("Working copy could not be updated.")
+                except ValueError as error:
+                    st.error(str(error))
         if st.button("Delete working copy", key=f"delete_collision_{record['id']}"):
             if collision_service.delete(record["id"], user_id):
-                st.success("Working copy deleted."); st.rerun()
-            st.error("Working copy could not be deleted.")
+                st.success("Working copy deleted.")
+                st.rerun()
+            else:
+                st.error("Working copy could not be deleted.")

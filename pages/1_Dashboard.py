@@ -4,15 +4,15 @@ from app_model.session import require_login, logout
 from app_model.db import DatabaseManager
 from app_model.data_access import read_collisions
 from app_model.analytics import CollisionAnalytics
-from app_model.ui import apply_theme, hero, metric_card, sidebar_identity
 
 st.set_page_config(page_title="Dashboard | UK Road Safety Intelligence Hub", layout="wide")
 require_login()
-apply_theme()
-sidebar_identity()
+st.sidebar.title("Road Safety Hub")
+st.sidebar.caption(f"Signed in as {st.session_state.user['username']}")
 if st.sidebar.button("Log out"):
     logout(); st.switch_page("main.py")
-hero("Road safety overview", "Use the filters to focus every metric and chart on the same slice of data.")
+st.title("Road safety dashboard")
+st.caption("Use the filters to focus every metric and chart on the same data.")
 try:
     data = read_collisions(DatabaseManager())
 except Exception as error:
@@ -40,9 +40,9 @@ if filtered.empty:
     st.warning("No collisions match this filter combination. Adjust or clear one or more filters to continue.")
     st.stop()
 kpis = CollisionAnalytics.kpis(filtered)
-columns = st.columns(5, gap="medium")
+columns = st.columns(5)
 for column, (label, value) in zip(columns, [("Reported collisions", kpis["total_collisions"]), ("Casualties", kpis["total_casualties"]), ("Fatal collisions", kpis["fatal_collisions"]), ("Serious collisions", kpis["serious_collisions"]), ("Avg casualties/collision", kpis["average_casualties"])]):
-    metric_card(column, label, f"{value:,}" if isinstance(value, int) else value)
+    column.metric(label, f"{value:,}" if isinstance(value, int) else value)
 st.caption("Fatal collisions are collision events, not the number of people killed. All counts are filtered results.")
 left, right = st.columns(2)
 with left:

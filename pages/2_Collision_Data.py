@@ -2,12 +2,11 @@ import streamlit as st
 from app_model.session import require_login
 from app_model.db import DatabaseManager
 from app_model.data_access import read_collisions
-from app_model.ui import apply_theme, hero
 
 st.set_page_config(page_title="Collision Data | UK Road Safety Intelligence Hub", layout="wide")
 require_login()
-apply_theme()
-hero("Collision data explorer", "Search the imported collision dataset, inspect a manageable view, or download your results.")
+st.title("Collision data explorer")
+st.caption("Search the imported collision dataset or download matching records.")
 data = read_collisions(DatabaseManager())
 if data.empty:
     st.warning("No collision data has been imported yet."); st.stop()
