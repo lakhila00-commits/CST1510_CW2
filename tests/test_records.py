@@ -55,3 +55,12 @@ def test_collision_working_copy_requires_a_valid_date(manager):
     bad_date = CollisionRecord("WORK-2", "not-a-date", None, "Slight", 1, 1, 30, "Fine", "Dry", "Daylight", 51.5, -0.1, "Urban", "London")
     with pytest.raises(ValueError, match="Collision date"):
         service.create(owner, bad_date)
+
+
+def test_collision_update_handles_legacy_sqlite_bytes(manager):
+    users, service = AuthService(manager), UserCollisionService(manager)
+    owner = _user(users, "owner")
+    record = CollisionRecord("WORK-3", "2025-01-01", None, "Slight", 1, 1, 30, "Fine", "Dry", "Daylight", 51.5, -0.1, "Urban", "London")
+    row_id = service.create(owner, record)
+    legacy = CollisionRecord("WORK-3", "2025-01-02", None, "Serious", b"\x02\x00\x00\x00\x00\x00\x00\x00", b"\x01\x00\x00\x00\x00\x00\x00\x00", b"\x1e\x00\x00\x00\x00\x00\x00\x00", "Fine", "Dry", "Daylight", 51.5, -0.1, "Urban", "London")
+    assert service.update(row_id, owner, legacy)

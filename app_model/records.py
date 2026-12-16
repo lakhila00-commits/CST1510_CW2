@@ -1,5 +1,6 @@
 """Private notes and user-owned editable copies of public collision records."""
 from datetime import date
+from dataclasses import replace
 from app_model.models import CollisionRecord
 
 
@@ -74,7 +75,36 @@ class UserCollisionService:
         if record.longitude is not None and not -9 <= record.longitude <= 3:
             raise ValueError("Longitude must be within the Great Britain range.")
 
+    @staticmethod
+    def _integer(value):
+        """Convert SQLite bytes and pandas numbers into ordinary Python integers."""
+        if value is None:
+            return None
+        if isinstance(value, bytes):
+            return int.from_bytes(value, byteorder="little", signed=True)
+        return int(value)
+
+    @staticmethod
+    def _decimal(value):
+        if value is None:
+            return None
+        if isinstance(value, bytes):
+            raise ValueError("Coordinates must be valid numbers.")
+        return float(value)
+
+    def _normalise_record(self, record):
+        """Keep working-copy values compatible with SQLite and validation."""
+        return replace(
+            record,
+            vehicles=self._integer(record.vehicles),
+            casualties=self._integer(record.casualties),
+            speed_limit=self._integer(record.speed_limit),
+            latitude=self._decimal(record.latitude),
+            longitude=self._decimal(record.longitude),
+        )
+
     def create(self, user_id, record: CollisionRecord):
+        record = self._normalise_record(record)
         self._validate(record)
         with self.database_manager.connect() as connection:
             cursor = connection.execute(
@@ -89,6 +119,7 @@ class UserCollisionService:
             return connection.execute("SELECT * FROM user_collision_records WHERE user_id = ? ORDER BY updated_at DESC", (user_id,)).fetchall()
 
     def update(self, row_id, user_id, record: CollisionRecord):
+        record = self._normalise_record(record)
         self._validate(record)
         with self.database_manager.connect() as connection:
             cursor = connection.execute(
