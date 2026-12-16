@@ -46,3 +46,12 @@ def test_user_collision_working_copy_crud_and_ownership(manager):
     assert not service.update(row_id, other, record)
     assert not service.delete(row_id, other)
     assert service.delete(row_id, owner)
+
+
+def test_collision_working_copy_requires_a_valid_date(manager):
+    import pytest
+    users, service = AuthService(manager), UserCollisionService(manager)
+    owner = _user(users, "owner")
+    bad_date = CollisionRecord("WORK-2", "not-a-date", None, "Slight", 1, 1, 30, "Fine", "Dry", "Daylight", 51.5, -0.1, "Urban", "London")
+    with pytest.raises(ValueError, match="Collision date"):
+        service.create(owner, bad_date)

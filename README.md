@@ -1,6 +1,6 @@
 # UK Road Safety Intelligence Hub
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B)](https://streamlit.io/) [![Tests](https://img.shields.io/badge/tests-21%20passed-1f8a70)](#testing)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B)](https://streamlit.io/) [![Tests](https://img.shields.io/badge/tests-23%20passed-1f8a70)](#testing)
 
 A secure Streamlit application for exploring official Department for Transport (DfT) STATS19 personal-injury collision records in Great Britain. It combines reproducible data processing, authenticated private notes, dashboard analytics, map exploration and an optional AI explanation tool.
 
@@ -57,7 +57,7 @@ python -m pytest -v
 1. Register a unique account and log in.
 2. Open the dashboard and use filters to explore consistent KPIs and charts.
 3. Search the collision explorer and download matching records as CSV.
-4. Create private safety notes or user-owned editable collision working copies; official DfT rows stay read-only.
+4. Create private safety notes, or find an official collision ID and copy it into a user-owned editable working copy; official DfT rows stay read-only.
 5. Use the map for representative collision locations and optional AI chat for grounded explanations.
 
 ## Project structure

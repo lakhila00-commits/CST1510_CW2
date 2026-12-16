@@ -9,7 +9,7 @@ Use these as prompts, not a script. Keep face and voice visible throughout and d
 | 2:15-3:15 | `fetch_data.py`, `app_model/data_processor.py`: timeout/status checks, raw versus clean files, required fields, aliases and mappings. |
 | 3:15-4:15 | `models.py`, `DataLoader`, `DataProcessor`, `CollisionAnalytics`: constructors/attributes/methods and why responsibilities are grouped. |
 | 4:15-5:15 | `app_model/users.py`: bcrypt salt/hash/check, byte limit, no plain text, hashing versus encryption. |
-| 5:15-6:15 | `schema.py`, `records.py`: primary/foreign keys, CRUD, placeholders, injection, `WHERE id AND user_id`. |
+| 5:15-6:15 | `schema.py`, `records.py`: primary/foreign keys, CRUD, placeholders, injection, `WHERE id AND user_id`. Show that an official collision is copied to a private working copy rather than edited. |
 | 6:15-7:20 | `main.py`, `session.py`, `pages/1_Dashboard.py`: Streamlit reruns, session state and independent page guard. |
 | 7:20-8:30 | `tests/`, `requirements.txt`, `.gitignore`, secrets example and ephemeral SQLite deployment limitation. |
 | 8:30-10:00 | Explain the real 2025 header mismatch found during import (`collision_index`/`collision_severity`) and the alias fix. End with an improvement: a persistent managed database for cloud use. |

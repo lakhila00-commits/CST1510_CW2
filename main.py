@@ -13,12 +13,8 @@ with manager.connect() as connection:
 auth = AuthService(manager)
 initialise_session()
 
-@st.cache_data(show_spinner=False)
-def initialise_data_once():
-    return ensure_collision_data(manager)
-
 with st.spinner("Checking the official collision dataset..."):
-    data_ready, data_message = initialise_data_once()
+    data_ready, data_message = ensure_collision_data(manager)
 if not data_ready:
     st.error(data_message)
 else:

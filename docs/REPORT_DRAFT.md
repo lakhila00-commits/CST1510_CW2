@@ -39,8 +39,9 @@ When a user opens the app, `main.py` initialises the schema and session state. R
 | `users` | Login accounts | `id` PK, `username` UNIQUE, `password_hash` |
 | `collisions` | Imported public DfT collision records | `collision_id` PK, date, severity, coordinates |
 | `user_records` | Private safety notes | `id` PK, `user_id` FK, title, severity |
+| `user_collision_records` | Private editable collision working copies | `id` PK, `user_id` FK, collision fields |
 
-SQLite is initialised idempotently with `CREATE TABLE IF NOT EXISTS`. The collision import uses a staging table and transaction before replacing the imported working copy. User note CRUD uses parameterised SQL: `?` placeholders bind inputs as values rather than adding them to executable SQL. This prevents SQL injection. The update and delete statements use `WHERE id = ? AND user_id = ?`; therefore an authenticated user cannot alter another user’s notes. Foreign keys are enabled for each connection.
+SQLite is initialised idempotently with `CREATE TABLE IF NOT EXISTS`. The collision import uses a staging table and transaction before updating official data. A user can select an official collision and create a private editable copy in `user_collision_records`; this does not modify the public source table. CRUD uses parameterised SQL: `?` placeholders bind inputs as values rather than adding them to executable SQL. The update and delete statements use `WHERE id = ? AND user_id = ?`; therefore an authenticated user cannot alter another user’s notes or working copies. Foreign keys are enabled for each connection.
 
 ### 2.4 Web Interface with Streamlit
 

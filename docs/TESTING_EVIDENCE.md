@@ -1,6 +1,6 @@
 # Testing evidence
 
-Observed on 16 December 2026 using `.venv/bin/python -m pytest -v`: **22 passed** in 5.13 seconds.
+Observed on 16 December 2026 using `.venv/bin/python -m pytest -v`: **23 passed** in 5.90 seconds.
 
 | ID | Feature and purpose | Input | Expected and actual result | What would cause failure |
 |---|---|---|---|---|
@@ -26,5 +26,6 @@ Observed on 16 December 2026 using `.venv/bin/python -m pytest -v`: **22 passed*
 | T20 | Repeat import | Same raw file twice | One collision remains; no destructive replacement. Passed. | Duplicate/destroyed dataset |
 | T21 | Fresh initialisation | Empty DB + local raw CSV | Imports once, then reports ready. Passed. | Repeat download/import |
 | T22 | Import rollback | Invalid source after valid import | Existing collision table remains intact. Passed. | Destructive failed import |
+| T23 | Collision date validation | Invalid working-copy date | Create rejected with a clear validation error. Passed. | Invalid dates stored |
 
 Integration evidence: the stricter verified DfT 2025 import completed successfully with 101,525 output rows, dates 2025-01-01 to 2025-12-31, 2 missing coordinates, no duplicate IDs, no invalid codes, and no removed out-of-range coordinates. SQL independently returned 101,525 rows: Fatal 1,453, Serious 25,191 and Slight 74,881. pandas calculated 127,883 casualties and 1.26 average casualties per collision. This was a real local run, not an automated test.

@@ -1,4 +1,5 @@
 """Private notes and user-owned editable copies of public collision records."""
+from datetime import date
 from app_model.models import CollisionRecord
 
 
@@ -59,6 +60,10 @@ class UserCollisionService:
     def _validate(self, record: CollisionRecord):
         if not record.collision_id.strip() or len(record.collision_id.strip()) > 30:
             raise ValueError("Collision ID is required and must be at most 30 characters.")
+        try:
+            date.fromisoformat(record.collision_date)
+        except (TypeError, ValueError) as error:
+            raise ValueError("Collision date must use YYYY-MM-DD.") from error
         if record.severity not in self.ALLOWED_SEVERITIES:
             raise ValueError("Choose Fatal, Serious or Slight severity.")
         for value, name in ((record.vehicles, "Vehicles"), (record.casualties, "Casualties"), (record.speed_limit, "Speed limit")):
