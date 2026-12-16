@@ -1,0 +1,6 @@
+pandas>=2.2
+requests>=2.32
+bcrypt>=4.2
+streamlit>=1.40
+openai>=1.50
+pytest>=8.0

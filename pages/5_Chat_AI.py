@@ -1,0 +1,25 @@
+import os
+import streamlit as st
+from app_model.session import require_login
+from app_model.db import DatabaseManager
+from app_model.data_access import read_collisions
+from app_model.analytics import CollisionAnalytics
+from app_model.ai_assistant import RoadSafetyAssistant
+
+st.set_page_config(page_title="AI Assistant | UK Road Safety Intelligence Hub", layout="wide")
+require_login()
+st.title("Road safety AI assistant")
+st.caption("Responses are AI-generated explanations. The verified figures below are computed from the currently imported collision data.")
+data = read_collisions(DatabaseManager())
+stats = CollisionAnalytics.kpis(data)
+st.json(stats)
+question = st.chat_input("Ask about the available collision data")
+if question:
+    api_key = st.secrets.get("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY"))
+    model = st.secrets.get("OPENAI_MODEL", "gpt-4o-mini")
+    assistant = RoadSafetyAssistant(api_key=api_key, model=model)
+    with st.chat_message("user"): st.write(question)
+    with st.chat_message("assistant"):
+        with st.spinner("Preparing a grounded answer..."):
+            success, response = assistant.answer(question, stats)
+        (st.write if success else st.warning)(response)
