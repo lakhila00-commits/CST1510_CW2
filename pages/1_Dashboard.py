@@ -4,13 +4,15 @@ from app_model.session import require_login, logout
 from app_model.db import DatabaseManager
 from app_model.data_access import read_collisions
 from app_model.analytics import CollisionAnalytics
+from app_model.ui import apply_theme, hero, metric_card, sidebar_identity
 
 st.set_page_config(page_title="Dashboard | UK Road Safety Intelligence Hub", layout="wide")
 require_login()
-st.sidebar.write(f"Signed in as **{st.session_state.user['username']}**")
+apply_theme()
+sidebar_identity()
 if st.sidebar.button("Log out"):
     logout(); st.switch_page("main.py")
-st.title("Road safety dashboard")
+hero("Road safety overview", "Use the filters to focus every metric and chart on the same slice of data.")
 try:
     data = read_collisions(DatabaseManager())
 except Exception as error:
@@ -21,7 +23,8 @@ if data.empty:
     st.stop()
 dates = pd.to_datetime(data["collision_date"])
 with st.sidebar:
-    st.header("Filters")
+    st.markdown("### Explore the data")
+    st.caption("Filters apply to all dashboard results.")
     date_range = st.date_input("Collision dates", value=(dates.min().date(), dates.max().date()), min_value=dates.min().date(), max_value=dates.max().date())
     severity = st.multiselect("Severity", sorted(data.severity.unique()), default=sorted(data.severity.unique()))
     speed = st.multiselect("Speed limit", sorted(data.speed_limit.dropna().unique()), default=sorted(data.speed_limit.dropna().unique()))
@@ -33,10 +36,10 @@ if len(date_range) != 2:
     st.warning("Choose a start and end date."); st.stop()
 filtered = CollisionAnalytics.filter_data(data, *date_range, severity, speed, weather, surface, light, area)
 kpis = CollisionAnalytics.kpis(filtered)
-columns = st.columns(5)
+columns = st.columns(5, gap="medium")
 for column, (label, value) in zip(columns, [("Reported collisions", kpis["total_collisions"]), ("Casualties", kpis["total_casualties"]), ("Fatal collisions", kpis["fatal_collisions"]), ("Serious collisions", kpis["serious_collisions"]), ("Avg casualties/collision", kpis["average_casualties"])]):
-    column.metric(label, value)
-st.caption("Fatal collisions are collision events, not the number of people killed.")
+    metric_card(column, label, f"{value:,}" if isinstance(value, int) else value)
+st.caption("Fatal collisions are collision events, not the number of people killed. All counts are filtered results.")
 left, right = st.columns(2)
 with left:
     st.subheader("Monthly collision trend")

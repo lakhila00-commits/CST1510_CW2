@@ -4,6 +4,7 @@ from app_model.db import DatabaseManager
 from app_model.schema import initialise_schema
 from app_model.users import AuthService
 from app_model.session import initialise_session, login, logout
+from app_model.ui import apply_theme, hero
 
 st.set_page_config(page_title="UK Road Safety Intelligence Hub", page_icon="🛣️", layout="wide")
 manager = DatabaseManager()
@@ -11,18 +12,23 @@ with manager.connect() as connection:
     initialise_schema(connection)
 auth = AuthService(manager)
 initialise_session()
+apply_theme()
 
-st.title("UK Road Safety Intelligence Hub")
-st.caption("Explore Department for Transport STATS19 personal-injury collision data for Great Britain.")
-st.info("Coverage is Great Britain, not the whole United Kingdom. Counts show recorded collisions, not risk: traffic exposure is not included.")
+hero("Road safety, made clear.", "Explore official collision patterns across Great Britain with confidence.")
+st.info("Data scope: police-reported personal-injury collisions in Great Britain. Counts describe recorded collisions, not road-user risk.")
 
 if st.session_state.authenticated:
-    st.success(f"Signed in as {st.session_state.user['username']}.")
-    if st.button("Log out"):
-        logout()
-        st.rerun()
-    st.page_link("pages/1_Dashboard.py", label="Open the dashboard", icon="📊")
+    st.success(f"Welcome back, {st.session_state.user['username']}.")
+    left, right = st.columns([1, 4])
+    with left:
+        if st.button("Log out"):
+            logout()
+            st.rerun()
+    with right:
+        st.page_link("pages/1_Dashboard.py", label="Open dashboard", icon="📊")
 else:
+    st.markdown("### Your secure workspace")
+    st.caption("Sign in to explore the data or create an account to begin.")
     login_tab, register_tab = st.tabs(["Log in", "Register"])
     with login_tab:
         with st.form("login_form"):
