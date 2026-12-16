@@ -27,3 +27,31 @@ def test_cleaning_maps_codes_and_removes_duplicates():
 def test_missing_required_column_is_rejected():
     with pytest.raises(DataValidationError, match="Missing required columns"):
         DataProcessor().clean(valid_frame().drop(columns="speed_limit"))
+
+
+def test_blank_and_normalised_duplicate_identifiers_are_removed():
+    frame = valid_frame()
+    frame.loc[0, "collision_reference"] = " A1 "
+    frame.loc[1, "collision_reference"] = "A1"
+    frame.loc[2, "collision_reference"] = "  "
+    processor = DataProcessor()
+    cleaned = processor.clean(frame)
+    assert list(cleaned.collision_id) == ["A1"]
+    assert processor.report["missing_or_blank_identifiers_removed"] == 1
+
+
+def test_invalid_codes_and_negative_values_are_removed():
+    frame = valid_frame().iloc[[0, 2]].copy()
+    frame.loc[0, "accident_severity"] = 99
+    frame.loc[2, "number_of_casualties"] = -1
+    with pytest.raises(DataValidationError, match="No valid"):
+        DataProcessor().clean(frame)
+
+
+def test_empty_dataset_and_conflicting_alias_are_rejected():
+    with pytest.raises(DataValidationError, match="no rows"):
+        DataProcessor().clean(valid_frame().iloc[0:0])
+    conflicting = valid_frame().copy()
+    conflicting["collision_index"] = "other"
+    with pytest.raises(DataValidationError, match="Conflicting"):
+        DataProcessor().clean(conflicting)

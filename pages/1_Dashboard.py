@@ -27,7 +27,8 @@ with st.sidebar:
     st.caption("Filters apply to all dashboard results.")
     date_range = st.date_input("Collision dates", value=(dates.min().date(), dates.max().date()), min_value=dates.min().date(), max_value=dates.max().date())
     severity = st.multiselect("Severity", sorted(data.severity.unique()), default=sorted(data.severity.unique()))
-    speed = st.multiselect("Speed limit", sorted(data.speed_limit.dropna().unique()), default=sorted(data.speed_limit.dropna().unique()))
+    speed_options = [*sorted(data.speed_limit.dropna().unique()), "Not recorded"]
+    speed = st.multiselect("Speed limit", speed_options, default=speed_options)
     weather = st.multiselect("Weather", sorted(data.weather.unique()), default=sorted(data.weather.unique()))
     surface = st.multiselect("Road surface", sorted(data.road_surface.unique()), default=sorted(data.road_surface.unique()))
     light = st.multiselect("Light conditions", sorted(data.light_conditions.unique()), default=sorted(data.light_conditions.unique()))
@@ -35,6 +36,9 @@ with st.sidebar:
 if len(date_range) != 2:
     st.warning("Choose a start and end date."); st.stop()
 filtered = CollisionAnalytics.filter_data(data, *date_range, severity, speed, weather, surface, light, area)
+if filtered.empty:
+    st.warning("No collisions match this filter combination. Adjust or clear one or more filters to continue.")
+    st.stop()
 kpis = CollisionAnalytics.kpis(filtered)
 columns = st.columns(5, gap="medium")
 for column, (label, value) in zip(columns, [("Reported collisions", kpis["total_collisions"]), ("Casualties", kpis["total_casualties"]), ("Fatal collisions", kpis["fatal_collisions"]), ("Serious collisions", kpis["serious_collisions"]), ("Avg casualties/collision", kpis["average_casualties"])]):

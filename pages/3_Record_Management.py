@@ -1,7 +1,8 @@
 import streamlit as st
 from app_model.session import require_login
 from app_model.db import DatabaseManager
-from app_model.records import UserRecordService
+from app_model.records import UserRecordService, UserCollisionService
+from app_model.models import CollisionRecord
 from app_model.ui import apply_theme, hero
 
 st.set_page_config(page_title="My Records | UK Road Safety Intelligence Hub", layout="wide")
@@ -9,6 +10,7 @@ require_login()
 apply_theme()
 hero("My road-safety records", "Keep private observations and actions linked to your account.")
 service = UserRecordService(DatabaseManager())
+collision_service = UserCollisionService(DatabaseManager())
 user_id = st.session_state.user["id"]
 st.markdown("### Add a new observation")
 with st.form("new_record", clear_on_submit=True, border=True):
@@ -35,7 +37,50 @@ for record in records:
             description = st.text_area("Description", record["description"])
             severity = st.selectbox("Priority", sorted(service.ALLOWED_SEVERITIES), index=sorted(service.ALLOWED_SEVERITIES).index(record["severity"]))
             if st.form_submit_button("Update"):
-                service.update(record["id"], user_id, title, location, description, severity); st.success("Record updated."); st.rerun()
+                try:
+                    if service.update(record["id"], user_id, title, location, description, severity):
+                        st.success("Record updated."); st.rerun()
+                    st.error("Record could not be updated. It may no longer belong to you.")
+                except ValueError as error: st.error(str(error))
         confirm = st.checkbox("I confirm deletion", key=f"confirm_{record['id']}")
         if st.button("Delete", key=f"delete_{record['id']}", disabled=not confirm):
-            service.delete(record["id"], user_id); st.success("Record deleted."); st.rerun()
+            if service.delete(record["id"], user_id):
+                st.success("Record deleted."); st.rerun()
+            st.error("Record could not be deleted.")
+
+st.divider()
+st.markdown("### Editable collision working copies")
+st.caption("These are private user-owned working copies. Official DfT records in the dashboard remain read-only.")
+with st.form("collision_working_copy", clear_on_submit=True, border=True):
+    one, two, three = st.columns(3)
+    with one: collision_id = st.text_input("Working-copy collision ID")
+    with two: collision_date = st.date_input("Collision date")
+    with three: collision_severity = st.selectbox("Collision severity", ["Slight", "Serious", "Fatal"])
+    one, two, three = st.columns(3)
+    with one: vehicles = st.number_input("Vehicles", min_value=0, value=0)
+    with two: casualties = st.number_input("Casualties", min_value=0, value=0)
+    with three: speed_limit = st.number_input("Speed limit", min_value=0, value=30)
+    if st.form_submit_button("Create working copy"):
+        record = CollisionRecord(collision_id.strip(), str(collision_date), None, collision_severity, int(vehicles), int(casualties), int(speed_limit), "Not recorded", "Not recorded", "Not recorded", None, None, "Not recorded", "Not recorded")
+        try:
+            collision_service.create(user_id, record); st.success("Working copy created."); st.rerun()
+        except (ValueError, Exception) as error: st.error(f"Could not create working copy: {error}")
+
+for record in collision_service.list_for_user(user_id):
+    with st.expander(f"Working copy: {record['collision_id']} ({record['severity']})"):
+        st.write(f"Date: {record['collision_date']} · Vehicles: {record['vehicles']} · Casualties: {record['casualties']}")
+        with st.form(f"update_collision_{record['id']}"):
+            updated_id = st.text_input("Collision ID", record["collision_id"])
+            updated_date = st.text_input("Date (YYYY-MM-DD)", record["collision_date"])
+            updated_severity = st.selectbox("Severity", ["Slight", "Serious", "Fatal"], index=["Slight", "Serious", "Fatal"].index(record["severity"]))
+            if st.form_submit_button("Update working copy"):
+                updated = CollisionRecord(updated_id.strip(), updated_date, record["collision_time"], updated_severity, record["vehicles"], record["casualties"], record["speed_limit"], record["weather"], record["road_surface"], record["light_conditions"], record["latitude"], record["longitude"], record["urban_rural"], record["local_authority"])
+                try:
+                    if collision_service.update(record["id"], user_id, updated):
+                        st.success("Working copy updated."); st.rerun()
+                    st.error("Working copy could not be updated.")
+                except ValueError as error: st.error(str(error))
+        if st.button("Delete working copy", key=f"delete_collision_{record['id']}"):
+            if collision_service.delete(record["id"], user_id):
+                st.success("Working copy deleted."); st.rerun()
+            st.error("Working copy could not be deleted.")

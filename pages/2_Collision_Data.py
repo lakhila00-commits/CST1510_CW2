@@ -17,10 +17,15 @@ with search_col:
 with limit_col:
     limit = st.selectbox("Rows to display", [25, 50, 100, 250], index=1)
 if term:
-    mask = data.collision_id.str.contains(term, case=False, na=False) | data.local_authority.str.contains(term, case=False, na=False)
+    # Literal matching keeps characters such as [] and * safe and predictable.
+    mask = data.collision_id.str.contains(term, case=False, na=False, regex=False) | data.local_authority.str.contains(term, case=False, na=False, regex=False)
     data = data[mask]
 if data.empty:
     st.info("No collisions matched your search."); st.stop()
 labels = data.rename(columns={"collision_id":"Collision ID", "collision_date":"Date", "collision_time":"Time", "speed_limit":"Speed limit", "local_authority":"Local authority"})
-st.dataframe(labels.head(limit), use_container_width=True, hide_index=True)
+page_count = max(1, (len(labels) - 1) // limit + 1)
+page = st.number_input("Page", min_value=1, max_value=page_count, value=1, step=1)
+start = (page - 1) * limit
+st.caption(f"Showing {start + 1:,}–{min(start + limit, len(labels)):,} of {len(labels):,} matching records.")
+st.dataframe(labels.iloc[start:start + limit], use_container_width=True, hide_index=True)
 st.download_button("Download current results as CSV", data.to_csv(index=False).encode("utf-8"), "filtered_collisions.csv", "text/csv", type="primary")

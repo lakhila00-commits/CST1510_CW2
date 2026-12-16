@@ -20,11 +20,17 @@ summary_columns[1].metric("Total casualties", f"{stats['total_casualties']:,}")
 summary_columns[2].metric("Fatal collisions", f"{stats['fatal_collisions']:,}")
 question = st.chat_input("Ask about the available collision data")
 if question:
-    api_key = st.secrets.get("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY"))
-    model = st.secrets.get("OPENAI_MODEL", "gpt-4o-mini")
+    if data.empty:
+        st.warning("There is no collision data to analyse yet. Initialise the dataset first.")
+        st.stop()
+    try:
+        api_key = st.secrets.get("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY"))
+        model = st.secrets.get("OPENAI_MODEL", "gpt-4o-mini")
+    except Exception:
+        api_key, model = os.getenv("OPENAI_API_KEY"), "gpt-4o-mini"
     assistant = RoadSafetyAssistant(api_key=api_key, model=model)
     with st.chat_message("user"): st.write(question)
     with st.chat_message("assistant"):
         with st.spinner("Preparing a grounded answer..."):
-            success, response = assistant.answer(question, stats)
+            success, response = assistant.answer(question, CollisionAnalytics.verified_context(data))
         (st.write if success else st.warning)(response)

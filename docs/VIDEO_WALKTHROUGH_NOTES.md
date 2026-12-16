@@ -14,6 +14,13 @@ Use these as prompts, not a script. Keep face and voice visible throughout and d
 | 7:20-8:30 | `tests/`, `requirements.txt`, `.gitignore`, secrets example and ephemeral SQLite deployment limitation. |
 | 8:30-10:00 | Explain the real 2025 header mismatch found during import (`collision_index`/`collision_severity`) and the alias fix. End with an improvement: a persistent managed database for cloud use. |
 
+## Audit corrections to mention
+
+- The importer now validates IDs before converting them, deduplicates normalised identifiers, rejects unknown severity codes and negative values, and reports every removal.
+- Official collisions are read-only. `UserCollisionService` creates user-owned editable working copies, so Week 10 CRUD is demonstrated without changing the DfT source.
+- First-run initialisation means a fresh database checks for collisions and safely downloads/imports only when empty.
+- The latest observed suite has 22 passing tests. Explain one edge case, such as an empty dashboard filter or a duplicate collision ID with surrounding spaces.
+
 ## Likely questions
 
 - Why does the fatal KPI not equal deaths? It counts fatal collision events; casualties are a different measure.

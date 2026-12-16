@@ -1,5 +1,7 @@
 # UK Road Safety Intelligence Hub
 
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B)](https://streamlit.io/) [![Tests](https://img.shields.io/badge/tests-21%20passed-1f8a70)](#testing)
+
 A secure Streamlit application for exploring official Department for Transport (DfT) STATS19 personal-injury collision records in Great Britain. It combines reproducible data processing, authenticated private notes, dashboard analytics, map exploration and an optional AI explanation tool.
 
 ## Important data scope
@@ -16,6 +18,17 @@ The included pipeline downloads the final validated 2025 DfT collision file (101
 - Geographic point map with coordinate validation and performance sampling.
 - Optional AI assistant grounded in computed figures; it works safely without an API key.
 
+## Technology stack
+
+| Area | Technology |
+|---|---|
+| Language | Python 3.14 locally; Python 3.11+ supported |
+| Web interface | Streamlit |
+| Data and charts | pandas, Streamlit charts |
+| Database | SQLite with foreign keys |
+| Security | bcrypt, parameterised SQL, Streamlit secrets |
+| Testing | pytest with temporary databases and mocked services |
+
 ## Installation and use
 
 ```bash
@@ -29,11 +42,27 @@ python load_data.py
 streamlit run main.py
 ```
 
+On Windows, activate the environment with `.venv\Scripts\activate` instead of `source .venv/bin/activate`.
+
+The first app start checks whether collision data is available. If the local database is empty, it downloads, validates and imports the official file once. This may take a short time on a fresh Streamlit Cloud deployment.
+
 Run tests without downloading data:
 
 ```bash
 python -m pytest -v
 ```
+
+## Usage
+
+1. Register a unique account and log in.
+2. Open the dashboard and use filters to explore consistent KPIs and charts.
+3. Search the collision explorer and download matching records as CSV.
+4. Create private safety notes or user-owned editable collision working copies; official DfT rows stay read-only.
+5. Use the map for representative collision locations and optional AI chat for grounded explanations.
+
+## Project structure
+
+The `app_model/` package holds data ingestion, database, authentication, analytics, UI and AI services. `pages/` contains protected Streamlit views; `DATA/` contains ignored downloaded CSV files and the local database; `tests/` holds isolated pytest tests; `docs/` contains coursework evidence.
 
 ## Configuration
 

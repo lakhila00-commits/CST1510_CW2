@@ -7,4 +7,10 @@ DATA/*.db
 DATA/*.csv
 !DATA/.gitkeep
 .streamlit/secrets.toml
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+coursework_materials/
 docs/rendered/

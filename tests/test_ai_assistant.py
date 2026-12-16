@@ -19,3 +19,10 @@ def test_mocked_ai_response():
 def test_missing_key_is_handled():
     ok, message = RoadSafetyAssistant(api_key=None).answer("How many?", {})
     assert not ok and "unavailable" in message
+
+
+def test_service_error_is_handled():
+    class BrokenClient:
+        chat = type("Chat", (), {"completions": type("Completions", (), {"create": lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("down"))})()})()
+    ok, message = RoadSafetyAssistant(client=BrokenClient()).answer("How many?", {})
+    assert not ok and "could not be reached" in message

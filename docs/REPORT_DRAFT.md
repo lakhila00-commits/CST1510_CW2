@@ -54,6 +54,16 @@ The dashboard calculates total reported collisions, total casualties, fatal coll
 
 Passwords are hashed, not encrypted: hashing is a one-way verifier, whereas encrypted data is intended to be recovered. `bcrypt.gensalt()` generates a random salt so identical passwords do not have matching stored hashes. `bcrypt.hashpw()` stores a salted hash; `bcrypt.checkpw()` hashes the login attempt with the stored salt and verifies it. Plain passwords are never stored or logged. The code rejects over-72-byte bcrypt input and applies server-side username and length checks. API keys are optional and are retrieved from Streamlit secrets or environment variables, never hardcoded. The AI helper receives only computed public-data statistics, not passwords or private notes.
 
+### 2.7 Testing and Quality Assurance
+
+Testing uses pytest with a temporary SQLite database for each fixture, protecting real downloaded data and accounts. The current suite has 22 observed passing tests. It covers valid and invalid registration, hashed passwords, duplicate usernames, correct and incorrect login, SQL-injection-shaped input, private-note CRUD, ownership controls and invalid updates. This checks that direct function calls cannot bypass the same rules shown in the interface.
+
+Data-processing tests use small pandas fixtures to check required fields, coded mappings, blank IDs, duplicate IDs after whitespace normalisation, bad severity codes, negative values, empty files and alias conflicts. A mocked HTTP request tests safe download failure. Analytics tests cover normal filters, explicitly empty selections and an empty-data average of zero rather than `NaN`. AI tests use fake clients to verify both a known response and a provider failure without network access or a real API key. Import tests verify repeat imports do not duplicate data and a failed import keeps the previous valid official table. Full expected and actual results are in `docs/TESTING_EVIDENCE.md`.
+
+### 2.8 Deployment and Reliability
+
+First-run initialisation creates tables, checks whether collisions exist, and downloads, validates and imports official data only when needed. Later reruns see the populated table and skip work. Connections enable foreign keys, commit on success, roll back exceptions and close reliably. Imports use staging and a transaction so an invalid source does not remove a valid collision table or private user records. Streamlit Community Cloud has not been deployed or verified. Its SQLite storage may be ephemeral, so a managed database would be required for durable production accounts. [Add a live URL only after personally deploying and testing it.]
+
 ## 3. Reflection and Conclusion
 
 ### 3.1 What I Learned
@@ -75,3 +85,10 @@ The project connects official DfT data ingestion, secure authentication, SQLite 
 ## 4. Use of Generative AI
 
 AI assistance was used to help draft implementation ideas, code, automated tests and documentation. The source code and report draft must be reviewed, understood and amended by the student. [Confirm here, in your own words, that you can explain all submitted code and that use complies with the Amber rule and any tutor instructions.]
+
+## References
+
+- Department for Transport (2026) *Road safety open data*. https://www.gov.uk/government/statistical-data-sets/road-safety-open-data.
+- Python Software Foundation (2026) *sqlite3 documentation*. https://docs.python.org/3/library/sqlite3.html.
+- Streamlit (2026) *Streamlit documentation*. https://docs.streamlit.io/.
+- pyca/bcrypt (2026) *bcrypt documentation*. https://pypi.org/project/bcrypt/.
