@@ -1,6 +1,6 @@
 # UK Road Safety Intelligence Hub
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B)](https://streamlit.io/) [![Tests](https://img.shields.io/badge/tests-23%20passed-1f8a70)](#testing)
+[![Python](https://img.shields.io/badge/Python-3.14%2B-3776AB)](https://www.python.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B)](https://streamlit.io/) [![Tests](https://img.shields.io/badge/tests-23%20passed-1f8a70)](#testing)
 
 A secure Streamlit application for exploring official Department for Transport (DfT) STATS19 personal-injury collision records in Great Britain. It combines reproducible data processing, authenticated private notes, dashboard analytics, map exploration and an optional AI explanation tool.
 
